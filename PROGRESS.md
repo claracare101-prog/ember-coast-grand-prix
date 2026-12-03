@@ -36,3 +36,32 @@ Kit: ~/workspace/make-fun/best-racing-game-20261202-2000/best-racing-game-202612
 
 ## Submission
 - (parent: bundle + submit; record submission ID here, never the claim code)
+
+## Build log (builder, 3 Des 04:05–04:11 WIB)
+- Game ditulis baru dari nol di game/src (11 file, satu tugas jelas tiap file): config, track (Catmull-Rom centreline 800 sampel), physics (drift/skid/sand/boost/oil), car (grid + input pemain), ai (4 rival + corner speed limit + rubber band), race (grid/clock/step), render (pantai sunset, laut, palem), hud (LAP/POS/TIME/SPEED + standings + minimap + menu/countdown/results), input, shots, main (state machine menu/countdown/race/paused/results).
+- main.ts ditulis via write call (header Ember Coast + refusal-report block), serve.ts + LICENSE + vendor/makefun-game.ts dari starter (vendor tidak diubah, sha256 cocok kit).
+- Bug yang ditemukan & diperbaiki selama play-test headless (bukan dari tebak-tebakan):
+  1. Lap counting palsu: nearest-sample lompat antar leg hairpin/chicane → Vela "finish" 41,7 dtk. Fix: trackPos odometer (snap hanya kalau lookup setuju ±60 sampel) + lapCount monotonik.
+  2. AI ngerem untuk tikungan 260 px di depan → kecepatan mentok 150 di mana-mana. Fix: corner speed limit dari max heading-change di jendela 120 px ke depan (hairpin ~120, S-curve bebas, straight flat-out 335).
+  3. Tabrakan averaging kecepatan → traffic jam + mobil berhenti di racing line. Fix: bump hanya potong 6% kecepatan mobil yang lebih cepat; mobil finish tetap cruising ~140, bukan berhenti.
+  4. Speed negatif (rem dorong mundur sampai -60). Fix: tanpa gigi mundur, drag tidak overshoot.
+  5. Pasir dalam jebak mobil (multiplier 1.6/dtk). Fix: 0.35/dtk + push posisi lebih kuat.
+  6. Skid mark menumpuk jadi coretan hitam raksasa. Fix: hanya saat drift betulan, tiap 2 step, alpha 0.4, fade lebih cepat.
+  7. Hairpin terlalu sempit (radius ~65 px, mobil tidak bisa belok). Fix: hairpin dilebarin (radius ~95 px) + steering authority 2.35 → 2.7.
+  8. Hasil "DNF" untuk mobil yang masih balap. Fix: tampilkan "LAP 3".
+- Hasil akhir simulasi headless (5 mobil autopilot, 3 lap): finish 39.8–49.0 dtk, lap ~13–15 dtk, field rapat. Drift shot: pemain di hairpin, drifting=true, 36 skid marks, on-track.
+- Play test live (serve.ts + Playwright, keyboard beneran): menu → countdown → race, mobil pemain jalan (134 px/s setelah 8 dtk), pause/resume/restart OK, 0 console/page error.
+
+## Screenshots (4 JPEG 1280x800, render asli dari kode game, 0 error)
+- 1-cover.jpg 125.956 B — LAP 2/3, P4, 186 km/h, pemain lewati garis finish, seluruh track + rival + minimap terbaca.
+- 2-drift.jpg 128.802 B — LAP 2/3, P4, 277 km/h, pemain drift di hairpin + skid marks + boost pad terlihat.
+- 3-finallap.jpg 127.051 B — LAP 3/3, P3, 219 km/h, field rapat, waktu finish rival sudah tampil.
+- 4-finish.jpg 104.523 B — "P3 — RACE OVER", tabel hasil lengkap (VELA 0:39.7, MAKO 0:40.0, EMBER 0:45.1, KESTREL/SABLE LAP 3).
+
+## Dossier / checks (3 Des 04:11 WIB)
+- node --check: 11/11 file game/src/*.js OK.
+- MAKEFUN_OUTPUT_DIR=out node main.ts + ulang ke out2, diff -r out out2 BERSIH (byte-identical). dossier.json 717.247 B.
+- Screenshots: semua 1280x800, masing-masing ≤256 KiB. game/ 65.463 B, 12 file.
+- vendor/makefun-game.ts sha256 dc67187521b24025ff952f8c231485a6eb92d6d71d29edd2a08154ffb4376129 = sama dengan kit.
+- Repo: claracare101-prog/ember-coast-grand-prix, commit b35d980, push OK. About: homepage https://make.fun/bounty/best-racing-game-20261202-2000 + topic makefun. README 3 badge make.fun. .makefun/owner.json wallet BcKihsgftoSgPyNg1jYhUtg7egRR5tUETJkB4EDVHXQ2.
+- Yang BELUM: bundle/check/submit (tugas parent). Tidak ada submit yang dijalankan builder.
